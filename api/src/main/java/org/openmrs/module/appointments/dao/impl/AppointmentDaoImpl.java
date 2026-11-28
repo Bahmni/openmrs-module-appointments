@@ -160,18 +160,18 @@ public class AppointmentDaoImpl implements AppointmentDao {
     }
 
     @Override
-    public List<Appointment> getFilteredAppointments(Date startDate, Date endDate, List<AppointmentStatus> appointmentStatusFilterList,
+    public List<Appointment> getFilteredAppointments(Date startDateTimeFrom, Date startDateTimeTo, List<AppointmentStatus> appointmentStatusFilterList,
                                                      List<String> serviceUuids, List<String> providerUuids, List<String> locationUuids) {
         Criteria criteria = sessionFactory.getCurrentSession().createCriteria(Appointment.class);
         criteria.add(Restrictions.eq("voided", false));
         criteria.createAlias("patient", "patient");
         criteria.add(Restrictions.eq("patient.voided", false));
         criteria.add(Restrictions.eq("patient.personVoided", false));
-        if (startDate != null) {
-            criteria.add(Restrictions.ge("startDateTime", startDate));
+        if (startDateTimeFrom != null) {
+            criteria.add(Restrictions.ge("startDateTime", startDateTimeFrom));
         }
-        if (endDate != null) {
-            criteria.add(Restrictions.le("startDateTime", endDate));
+        if (startDateTimeTo != null) {
+            criteria.add(Restrictions.le("startDateTime", startDateTimeTo));
         }
         if (appointmentStatusFilterList != null && !appointmentStatusFilterList.isEmpty()) {
             criteria.add(Restrictions.in("status", appointmentStatusFilterList));
