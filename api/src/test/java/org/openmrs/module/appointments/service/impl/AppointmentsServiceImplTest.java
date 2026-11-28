@@ -227,6 +227,27 @@ public class AppointmentsServiceImplTest {
     }
 
     @Test
+    public void shouldDelegateFilteredDailyListToDaoAndDropVoidedService() {
+        Date forDate = new Date();
+        List<String> serviceUuids = asList("service-uuid");
+        List<String> providerUuids = asList("provider-uuid");
+        List<String> locationUuids = asList("location-uuid");
+        Appointment voidedServiceAppointment = new Appointment();
+        AppointmentServiceDefinition voidedService = new AppointmentServiceDefinition();
+        voidedService.setVoided(true);
+        voidedServiceAppointment.setService(voidedService);
+        Appointment validAppointment = new Appointment();
+        validAppointment.setService(new AppointmentServiceDefinition());
+        when(appointmentDao.getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids))
+                .thenReturn(asList(voidedServiceAppointment, validAppointment));
+
+        List<Appointment> result = appointmentsService.getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids);
+
+        verify(appointmentDao, times(1)).getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids);
+        assertEquals(1, result.size());
+    }
+
+    @Test
     public void shouldDelegateFilteredAppointmentsToDaoWithSameArguments() {
         Date startDate = new Date();
         Date endDate = new Date();

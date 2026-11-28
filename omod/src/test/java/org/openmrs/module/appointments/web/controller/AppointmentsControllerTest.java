@@ -131,29 +131,28 @@ public class AppointmentsControllerTest {
         Date searchDate = DateUtil.convertToLocalDateFromUTC("2017-03-15T16:57:09.0Z");
 
 
-        when(appointmentsService.getAllAppointments(searchDate)).thenReturn(appointmentsForDate);
+        when(appointmentsService.getAllAppointments(searchDate, null, null, null)).thenReturn(appointmentsForDate);
         when(appointmentMapper.constructResponse(anyList())).thenReturn(
                 appointmentsForDate.stream().map(as -> { return new AppointmentDefaultResponse(); }).collect(Collectors.toList()));
 
 
         List<AppointmentDefaultResponse> allAppointments = appointmentsController.getAllAppointments(
                 "2017-03-15T16:57:09.0Z", null, null, null);
-        verify(appointmentsService, times(1)).getAllAppointments(searchDate);
+        verify(appointmentsService, times(1)).getAllAppointments(searchDate, null, null, null);
         verify(appointmentMapper, times(1)).constructResponse(appointmentsForDate);
         assertEquals(2, allAppointments.size());
     }
 
     @Test
-    public void shouldUseFilteredQueryWhenFiltersProvided() throws Exception {
+    public void shouldPassFiltersToDailyListQuery() throws Exception {
         String forDateString = "2099-06-15T00:00:00.0Z";
-        Date dayStart = DateUtil.convertToLocalDateFromUTC(forDateString);
-        Date dayEnd = new Date(DateUtil.convertToLocalDateFromUTC("2099-06-16T00:00:00.0Z").getTime() - 1);
+        Date forDate = DateUtil.convertToLocalDateFromUTC(forDateString);
         List<String> serviceUuids = Arrays.asList("svc-1");
         List<String> providerUuids = Arrays.asList("prov-1");
         List<String> locationUuids = Arrays.asList("loc-1");
 
         List<Appointment> appointments = Arrays.asList(new Appointment(), new Appointment());
-        when(appointmentsService.getFilteredAppointments(dayStart, dayEnd, null, serviceUuids, providerUuids, locationUuids))
+        when(appointmentsService.getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids))
                 .thenReturn(appointments);
         when(appointmentMapper.constructResponse(anyList())).thenReturn(
                 appointments.stream().map(a -> new AppointmentDefaultResponse()).collect(Collectors.toList()));
@@ -161,40 +160,19 @@ public class AppointmentsControllerTest {
         List<AppointmentDefaultResponse> result = appointmentsController.getAllAppointments(
                 forDateString, serviceUuids, providerUuids, locationUuids);
 
-        verify(appointmentsService, times(1))
-                .getFilteredAppointments(dayStart, dayEnd, null, serviceUuids, providerUuids, locationUuids);
-        verify(appointmentsService, never()).getAllAppointments(any());
+        verify(appointmentsService, times(1)).getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids);
         assertEquals(2, result.size());
-    }
-
-    @Test
-    public void shouldRestrictFilteredQueryToForDate() throws Exception {
-        String forDateString = "2099-06-15T00:00:00.0Z";
-        Date dayStart = DateUtil.convertToLocalDateFromUTC(forDateString);
-        Date nextDayStart = DateUtil.convertToLocalDateFromUTC("2099-06-16T00:00:00.0Z");
-        Date dayEnd = new Date(nextDayStart.getTime() - 1);
-        List<String> serviceUuids = Arrays.asList("svc-1");
-        when(appointmentsService.getFilteredAppointments(dayStart, dayEnd, null, serviceUuids, null, null))
-                .thenReturn(new ArrayList<>());
-        when(appointmentMapper.constructResponse(anyList())).thenReturn(new ArrayList<>());
-
-        appointmentsController.getAllAppointments(forDateString, serviceUuids, null, null);
-
-        // The range ends before the next day starts, so appointments on 2099-06-16 are not returned.
-        verify(appointmentsService, times(1)).getFilteredAppointments(dayStart, dayEnd, null, serviceUuids, null, null);
-        verify(appointmentsService, never()).getAllAppointments(any());
     }
 
     @Test
     public void shouldIgnoreEmptyForDateWhenFiltering() throws Exception {
         List<String> serviceUuids = Arrays.asList("svc-1");
-        when(appointmentsService.getFilteredAppointments(null, null, null, serviceUuids, null, null))
-                .thenReturn(new ArrayList<>());
+        when(appointmentsService.getAllAppointments(null, serviceUuids, null, null)).thenReturn(new ArrayList<>());
         when(appointmentMapper.constructResponse(anyList())).thenReturn(new ArrayList<>());
 
         appointmentsController.getAllAppointments("", serviceUuids, null, null);
 
-        verify(appointmentsService, times(1)).getFilteredAppointments(null, null, null, serviceUuids, null, null);
+        verify(appointmentsService, times(1)).getAllAppointments(null, serviceUuids, null, null);
     }
 
     @Test

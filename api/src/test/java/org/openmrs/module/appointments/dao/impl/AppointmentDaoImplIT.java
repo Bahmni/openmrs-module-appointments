@@ -789,13 +789,24 @@ public class AppointmentDaoImplIT extends BaseIntegrationTest {
     }
 
     @Test
+    public void dailyListShouldApplySameDayRuleWithAndWithoutFilters() throws Exception {
+        executeDataSet("filteredAppointmentsTestData.xml");
+        // 409 runs past midnight into 2099-07-11; 410 is the same-day control. Adding a filter must not
+        // bring back the overnight appointment that the unfiltered list leaves out.
+        Set<String> expected = Collections.singleton("f11e0000-0000-0000-0000-00000000a410");
+
+        assertEquals(expected, uuids(appointmentDao.getAllAppointments(day("2099-07-10"))));
+        assertEquals(expected, uuids(appointmentDao.getAllAppointments(day("2099-07-10"),
+                Collections.singletonList(SVC_A), Collections.emptyList(), Collections.singletonList(LOC_A))));
+    }
+
+    @Test
     public void summaryCountForADayShouldMatchDailyListSizeForSameFilters() throws Exception {
         executeDataSet("filteredAppointmentsTestData.xml");
         List<String> serviceUuids = Collections.singletonList(SVC_A);
         List<String> locationUuids = Collections.singletonList(LOC_A);
 
-        // The daily list (B) and the summary (A) are backed by the same query with the same arguments,
-        // so for one day with the same filters and statuses the count must equal the list size.
+        // Grouping the summary query's results by start day must give the same count as querying that day alone.
         List<Appointment> dailyList = appointmentDao.getFilteredAppointments(
                 day("2099-06-15"), day("2099-06-16"), SUMMARY_STATUSES, serviceUuids, null, locationUuids);
 

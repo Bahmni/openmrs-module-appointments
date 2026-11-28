@@ -122,7 +122,7 @@ public class AppointmentController extends BaseRestController {
         }
 
         // Single shared query (service/provider/location filters applied in the DAO) then grouped per
-        // service, so the counts here always match the daily list produced by GET /appointments.
+        // service. The filters are the same ones GET /appointments applies to its daily list.
         List<Appointment> appointments = appointmentsService.getFilteredAppointments(
                 startDate, endDate, SUMMARY_STATUSES, serviceUuids, providerUuids, locationUuids);
         Map<String, List<Appointment>> appointmentsGroupedByService = appointments.stream()

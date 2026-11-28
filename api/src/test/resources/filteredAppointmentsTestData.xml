@@ -14,6 +14,8 @@
     406 svcA locA Scheduled  providers provA ACCEPTED + provB ACCEPTED (distinct: counted once)
     407 svcA locA Cancelled  (excluded by the 5 summary statuses)
     408 svcA locA Scheduled on 2099-06-16  provider provA ACCEPTED (range tests)
+    409 svcA locA Scheduled 2099-07-10 23:30 to 2099-07-11 00:30  (overnight, daily list tests)
+    410 svcA locA Scheduled 2099-07-10 10:00 to 10:30  (same-day control for 409)
 -->
 <dataset>
     <appointment_service appointment_service_id="401" name="FilterSvcA" description="FilterSvcA" start_time="09:00:00" end_time="17:00:00"
@@ -66,6 +68,12 @@
     <patient_appointment patient_appointment_id="408" patient_id="1001" appointment_service_id="401" location_id="401"
                          start_date_time="2099-06-16 09:00:00.0" end_date_time="2099-06-16 09:30:00.0" status="Scheduled"
                          creator="1" date_created="2099-06-01 15:57:09.0" voided="false" void_reason="" uuid="f11e0000-0000-0000-0000-00000000a408"/>
+    <patient_appointment patient_appointment_id="409" patient_id="1001" appointment_service_id="401" location_id="401"
+                         start_date_time="2099-07-10 23:30:00.0" end_date_time="2099-07-11 00:30:00.0" status="Scheduled"
+                         creator="1" date_created="2099-06-01 15:57:09.0" voided="false" void_reason="" uuid="f11e0000-0000-0000-0000-00000000a409"/>
+    <patient_appointment patient_appointment_id="410" patient_id="1001" appointment_service_id="401" location_id="401"
+                         start_date_time="2099-07-10 10:00:00.0" end_date_time="2099-07-10 10:30:00.0" status="Scheduled"
+                         creator="1" date_created="2099-06-01 15:57:09.0" voided="false" void_reason="" uuid="f11e0000-0000-0000-0000-00000000a410"/>
 
     <patient_appointment_provider patient_appointment_provider_id="401" provider_id="401" patient_appointment_id="401" response="ACCEPTED"
                                   comments="" date_created="2099-06-01 00:00:00.0" creator="1" voided="false" void_reason="" uuid="f11e0000-0000-0000-0000-0000000pa401"/>

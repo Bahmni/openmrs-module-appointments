@@ -35,7 +35,6 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 
 
 @Controller
@@ -68,27 +67,9 @@ public class AppointmentsController extends BaseRestController {
             @RequestParam(value = "serviceUuids", required = false) List<String> serviceUuids,
             @RequestParam(value = "providerUuids", required = false) List<String> providerUuids,
             @RequestParam(value = "locationUuids", required = false) List<String> locationUuids) throws ParseException {
-        Date forDay = DateUtil.convertToLocalDateFromUTC(forDate);
-        if (!hasFilter(serviceUuids, providerUuids, locationUuids)) {
-            List<Appointment> appointments = appointmentsService.getAllAppointments(forDay);
-            return appointmentMapper.constructResponse(appointments);
-        }
-        Date dayStart = null;
-        Date dayEnd = null;
-        if (forDay != null) {
-            // Keep the filters within forDate's day instead of searching all dates.
-            dayStart = forDay;
-            dayEnd = new Date(forDay.getTime() + TimeUnit.DAYS.toMillis(1) - 1);
-        }
-        List<Appointment> appointments = appointmentsService.getFilteredAppointments(
-                dayStart, dayEnd, null, serviceUuids, providerUuids, locationUuids);
+        List<Appointment> appointments = appointmentsService.getAllAppointments(
+                DateUtil.convertToLocalDateFromUTC(forDate), serviceUuids, providerUuids, locationUuids);
         return appointmentMapper.constructResponse(appointments);
-    }
-
-    private boolean hasFilter(List<String> serviceUuids, List<String> providerUuids, List<String> locationUuids) {
-        return (serviceUuids != null && !serviceUuids.isEmpty())
-                || (providerUuids != null && !providerUuids.isEmpty())
-                || (locationUuids != null && !locationUuids.isEmpty());
     }
 
     @RequestMapping(method = RequestMethod.POST)

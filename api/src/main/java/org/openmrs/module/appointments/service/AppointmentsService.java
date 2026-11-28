@@ -33,6 +33,15 @@ public interface AppointmentsService {
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAllAppointments(Date forDate);
 
+    /**
+     * Same daily rule as {@link #getAllAppointments(Date)}, narrowed by service / provider / location UUIDs.
+     * Within a filter type the UUIDs combine with OR; across filter types they combine with AND.
+     */
+    @Transactional
+    @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
+    List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                         List<String> locationUuids);
+
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAllAppointmentsReminder(String hours);
@@ -62,8 +71,7 @@ public interface AppointmentsService {
      * startDateTime falls within [startDateTimeFrom, startDateTimeTo], optionally narrowed by status and by the
      * service / provider / location filters. Within a filter type the UUIDs combine with OR; across
      * filter types they combine with AND. Providers whose response is CANCELLED are not a match for
-     * the provider filter. Backs both the monthly summary counts and the daily appointment list so
-     * the two stay consistent.
+     * the provider filter. Backs the monthly summary counts.
      */
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})

@@ -214,6 +214,14 @@ public class AppointmentsServiceImpl implements AppointmentsService {
 
     @Transactional
     @Override
+    public List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                                List<String> locationUuids) {
+        List<Appointment> appointments = appointmentDao.getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids);
+        return appointments.stream().filter(appointment -> !isServiceOrServiceTypeVoided(appointment)).collect(Collectors.toList());
+    }
+
+    @Transactional
+    @Override
     public List<Appointment> getAllAppointmentsReminder(String hours) {
         List<Appointment> appointments = appointmentDao.getAllAppointmentsReminder(hours);
         return appointments.stream().filter(appointment -> !isServiceOrServiceTypeVoided(appointment)).collect(Collectors.toList());

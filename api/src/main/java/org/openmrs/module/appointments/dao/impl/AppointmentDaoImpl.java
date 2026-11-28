@@ -41,6 +41,12 @@ public class AppointmentDaoImpl implements AppointmentDao {
 
     @Override
     public List<Appointment> getAllAppointments(Date forDate) {
+        return getAllAppointments(forDate, null, null, null);
+    }
+
+    @Override
+    public List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                                List<String> locationUuids) {
         Criteria criteria = sessionFactory.getCurrentSession().createCriteria(Appointment.class);
         criteria.add(Restrictions.eq("voided", false));
         criteria.createAlias("patient", "patient");
@@ -51,6 +57,7 @@ public class AppointmentDaoImpl implements AppointmentDao {
             criteria.add(Restrictions.ge("startDateTime", forDate));
             criteria.add(Restrictions.lt("endDateTime", maxDate));
         }
+        applyServiceProviderLocationFilters(criteria, serviceUuids, providerUuids, locationUuids);
         return criteria.list();
     }
 

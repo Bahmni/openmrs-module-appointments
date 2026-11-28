@@ -15,6 +15,13 @@ import java.util.List;
 
 public interface AppointmentDao {
     List<Appointment> getAllAppointments(Date forDate);
+
+    /**
+     * Same daily rule as {@link #getAllAppointments(Date)}, narrowed by the service / provider / location
+     * filters used by {@link #getFilteredAppointments}.
+     */
+    List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                         List<String> locationUuids);
     List<Appointment> getAllAppointmentsReminder(String afterTime);
 
     @Transactional
