@@ -801,6 +801,22 @@ public class AppointmentDaoImplIT extends BaseIntegrationTest {
     }
 
     @Test
+    public void dailyListShouldApplyServiceProviderAndLocationFilters() throws Exception {
+        executeDataSet("filteredAppointmentsTestData.xml");
+        Date day = day("2099-06-15");
+        assertEquals(new java.util.HashSet<>(Arrays.asList(
+                "f11e0000-0000-0000-0000-00000000a403", "f11e0000-0000-0000-0000-00000000a404")),
+                uuids(appointmentDao.getAllAppointments(day, Collections.singletonList(SVC_B), null, null)));
+        assertEquals(new java.util.HashSet<>(Arrays.asList(
+                "f11e0000-0000-0000-0000-00000000a401", "f11e0000-0000-0000-0000-00000000a403",
+                "f11e0000-0000-0000-0000-00000000a406")),
+                uuids(appointmentDao.getAllAppointments(day, null, Collections.singletonList(PROV_A), null)));
+        assertEquals(new java.util.HashSet<>(Arrays.asList(
+                "f11e0000-0000-0000-0000-00000000a402", "f11e0000-0000-0000-0000-00000000a404")),
+                uuids(appointmentDao.getAllAppointments(day, null, null, Collections.singletonList(LOC_B))));
+    }
+
+    @Test
     public void summaryCountForADayShouldMatchDailyListSizeForSameFilters() throws Exception {
         executeDataSet("filteredAppointmentsTestData.xml");
         List<String> serviceUuids = Collections.singletonList(SVC_A);
