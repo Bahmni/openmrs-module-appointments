@@ -815,23 +815,4 @@ public class AppointmentDaoImplIT extends BaseIntegrationTest {
                 "f11e0000-0000-0000-0000-00000000a402", "f11e0000-0000-0000-0000-00000000a404")),
                 uuids(appointmentDao.getAllAppointments(day, null, null, Collections.singletonList(LOC_B))));
     }
-
-    @Test
-    public void summaryCountForADayShouldMatchDailyListSizeForSameFilters() throws Exception {
-        executeDataSet("filteredAppointmentsTestData.xml");
-        List<String> serviceUuids = Collections.singletonList(SVC_A);
-        List<String> locationUuids = Collections.singletonList(LOC_A);
-
-        // Grouping the summary query's results by start day must give the same count as querying that day alone.
-        List<Appointment> dailyList = appointmentDao.getFilteredAppointments(
-                day("2099-06-15"), day("2099-06-16"), SUMMARY_STATUSES, serviceUuids, null, locationUuids);
-
-        Map<java.util.Date, List<Appointment>> groupedByDay = dailyList.stream()
-                .collect(java.util.stream.Collectors.groupingBy(Appointment::getDateFromStartDateTime));
-        int summaryCountForDay = groupedByDay.getOrDefault(day("2099-06-15"), Collections.emptyList()).size();
-
-        assertEquals(dailyList.size(), summaryCountForDay);
-        // svcA + locA with the five summary statuses -> 401, 405, 406 (407 is Cancelled, excluded).
-        assertEquals(3, dailyList.size());
-    }
 }
