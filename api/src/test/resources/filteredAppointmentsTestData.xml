@@ -13,7 +13,7 @@
     405 svcA locA Scheduled  provider provA CANCELLED  (excluded by provider filter on provA)
     406 svcA locA Scheduled  providers provA ACCEPTED + provB ACCEPTED (distinct: counted once)
     407 svcA locA Cancelled  (excluded by the 5 summary statuses)
-    408 svcA locA Scheduled on 2099-06-16  provider provA ACCEPTED (range tests)
+    408 svcA locA Scheduled on 2099-06-16  (no provider, range tests)
     409 svcA locA Scheduled 2099-07-10 23:30 to 2099-07-11 00:30  (overnight, daily list tests)
     410 svcA locA Scheduled 2099-07-10 10:00 to 10:30  (same-day control for 409)
 -->
