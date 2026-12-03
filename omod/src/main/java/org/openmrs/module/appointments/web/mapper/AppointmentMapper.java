@@ -79,6 +79,9 @@ public class AppointmentMapper {
         Appointment appointment;
         if (!StringUtils.isBlank(appointmentRequest.getUuid())) {
             appointment = appointmentsService.getAppointmentByUuid(appointmentRequest.getUuid());
+            // Decide on the stored appointment, before the request is applied to it. Once the request's providers
+            // are copied onto it, the appointment no longer shows who it belonged to.
+            appointmentsService.validateUserCanEdit(appointment);
         } else {
             appointment = new Appointment();
             appointment.setPatient(patientService.getPatientByUuid(appointmentRequest.getPatientUuid()));

@@ -29,6 +29,17 @@ public interface AppointmentsService {
     @Authorized({MANAGE_APPOINTMENTS, MANAGE_OWN_APPOINTMENTS})
     Appointment validateAndSave(Appointment appointment);
 
+    /**
+     * Throws an APIAuthenticationException unless the current user may change the given appointment: they hold
+     * Manage Appointments, or hold Manage Own Appointments and the appointment is not assigned to any provider
+     * or lists the current user as one of its providers.
+     * <p>
+     * Call this on the appointment as it is stored, before any change from a request is applied to it.
+     */
+    @Transactional
+    @Authorized({MANAGE_APPOINTMENTS, MANAGE_OWN_APPOINTMENTS})
+    void validateUserCanEdit(Appointment appointment);
+
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAllAppointments(Date forDate);

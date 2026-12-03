@@ -57,6 +57,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.openmrs.module.appointments.constants.PrivilegeConstants.MANAGE_APPOINTMENTS;
 import static org.openmrs.module.appointments.constants.PrivilegeConstants.MANAGE_OWN_APPOINTMENTS;
 import static org.openmrs.module.appointments.constants.PrivilegeConstants.RESET_APPOINTMENT_STATUS;
 import static org.openmrs.module.appointments.helper.DateHelper.getDate;
@@ -786,6 +787,69 @@ public class AppointmentsServiceImplTest {
         providerRequest.setResponse(AppointmentProviderResponse.ACCEPTED);
 
         appointmentsService.updateAppointmentProviderResponse(providerRequest);
+    }
+
+    @Test
+    public void shouldNotAllowUserWithOnlyManageOwnAppointmentsToEditAnAppointmentOfAnotherProvider() {
+        setupCurrentUser(new Person(), false, true);
+        Appointment storedAppointment = storedAppointmentOf(new Person(), AppointmentProviderResponse.ACCEPTED);
+
+        expectedException.expect(APIAuthenticationException.class);
+
+        appointmentsService.validateUserCanEdit(storedAppointment);
+    }
+
+    @Test
+    public void shouldNotAllowUserWithOnlyManageOwnAppointmentsToEditAnAppointmentAwaitingAnotherProvider() {
+        setupCurrentUser(new Person(), false, true);
+        Appointment storedAppointment = storedAppointmentOf(new Person(), AppointmentProviderResponse.AWAITING);
+
+        expectedException.expect(APIAuthenticationException.class);
+
+        appointmentsService.validateUserCanEdit(storedAppointment);
+    }
+
+    @Test
+    public void shouldAllowUserWithOnlyManageOwnAppointmentsToEditTheirOwnAppointment() {
+        Person currentPerson = new Person();
+        setupCurrentUser(currentPerson, false, true);
+
+        appointmentsService.validateUserCanEdit(storedAppointmentOf(currentPerson, AppointmentProviderResponse.ACCEPTED));
+    }
+
+    @Test
+    public void shouldAllowUserWithOnlyManageOwnAppointmentsToEditAnAppointmentWithoutProvider() {
+        setupCurrentUser(new Person(), false, true);
+        Appointment storedAppointment = new Appointment();
+        storedAppointment.setProviders(new HashSet<>());
+
+        appointmentsService.validateUserCanEdit(storedAppointment);
+    }
+
+    @Test
+    public void shouldAllowUserWithManageAppointmentsToEditAnAppointmentOfAnotherProvider() {
+        setupCurrentUser(new Person(), true, false);
+
+        appointmentsService.validateUserCanEdit(storedAppointmentOf(new Person(), AppointmentProviderResponse.ACCEPTED));
+    }
+
+    private void setupCurrentUser(Person person, boolean hasManageAppointments, boolean hasManageOwnAppointments) {
+        contextMock.when(() -> Context.hasPrivilege(MANAGE_APPOINTMENTS)).thenReturn(hasManageAppointments);
+        contextMock.when(() -> Context.hasPrivilege(MANAGE_OWN_APPOINTMENTS)).thenReturn(hasManageOwnAppointments);
+        contextMock.when(Context::getMessageSourceService).thenReturn(messageSourceService);
+        Mockito.lenient().when(user.getPerson()).thenReturn(person);
+        contextMock.when(Context::getAuthenticatedUser).thenReturn(user);
+    }
+
+    private Appointment storedAppointmentOf(Person providerPerson, AppointmentProviderResponse response) {
+        Provider storedProvider = new Provider();
+        storedProvider.setPerson(providerPerson);
+        AppointmentProvider appointmentProvider = new AppointmentProvider();
+        appointmentProvider.setProvider(storedProvider);
+        appointmentProvider.setResponse(response);
+        Appointment storedAppointment = new Appointment();
+        storedAppointment.setProviders(new HashSet<>(asList(appointmentProvider)));
+        return storedAppointment;
     }
 
     @Test

@@ -198,11 +198,17 @@ public class AppointmentsServiceImpl implements AppointmentsService {
     @Transactional
     @Override
     public void validate(Appointment appointment, List<AppointmentValidator> appointmentValidators) {
+        validateUserCanEdit(appointment);
+        appointmentServiceHelper.validate(appointment, appointmentValidators);
+    }
+
+    @Transactional
+    @Override
+    public void validateUserCanEdit(Appointment appointment) {
         if (!validateIfUserHasSelfOrAllAppointmentsAccess(appointment)) {
             throw new APIAuthenticationException(Context.getMessageSourceService().getMessage(PRIVILEGES_EXCEPTION_CODE,
                     new Object[]{MANAGE_APPOINTMENTS, MANAGE_OWN_APPOINTMENTS}, null));
         }
-        appointmentServiceHelper.validate(appointment, appointmentValidators);
     }
 
     @Transactional
