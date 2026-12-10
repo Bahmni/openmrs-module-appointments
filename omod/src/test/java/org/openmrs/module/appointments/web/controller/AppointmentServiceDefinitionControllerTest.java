@@ -6,6 +6,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.openmrs.module.appointments.exception.DuplicateAppointmentServiceException;
 import org.openmrs.module.appointments.model.AppointmentServiceDefinition;
 import org.openmrs.module.appointments.service.AppointmentServiceDefinitionService;
 import org.openmrs.module.appointments.util.DateUtil;
@@ -17,8 +18,10 @@ import org.springframework.http.ResponseEntity;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
@@ -82,13 +85,32 @@ public class AppointmentServiceDefinitionControllerTest {
         appointmentServiceDescription.setName("Cardio");
         AppointmentServiceDefinition mappedServicePayload = new AppointmentServiceDefinition();
         when(appointmentServiceMapper.fromDescription(appointmentServiceDescription)).thenReturn(mappedServicePayload);
-        when(appointmentServiceDefinitionService.save(mappedServicePayload)).thenThrow(new RuntimeException("The service 'Cardio' is already present"));
+        when(appointmentServiceDefinitionService.save(mappedServicePayload)).thenThrow(new DuplicateAppointmentServiceException("The service 'Cardio' is already present"));
+
+        ResponseEntity<Object> appointmentService = appointmentServiceController.defineAppointmentService(appointmentServiceDescription);
+
+        assertNotNull(appointmentService);
+        assertEquals(409, appointmentService.getStatusCode().value());
+        Map<String, Object> body = (Map<String, Object>) appointmentService.getBody();
+        assertEquals("The service 'Cardio' is already present", body.get("message"));
+        assertFalse(body.containsKey("stackTrace"));
+    }
+
+    @Test
+    public void shouldReturnBadRequestWithMessageOnlyBodyWhenSavingAppointmentServiceFailsWithGenericException() throws Exception {
+        AppointmentServiceDescription appointmentServiceDescription = new AppointmentServiceDescription();
+        appointmentServiceDescription.setName("Cardio");
+        AppointmentServiceDefinition mappedServicePayload = new AppointmentServiceDefinition();
+        when(appointmentServiceMapper.fromDescription(appointmentServiceDescription)).thenReturn(mappedServicePayload);
+        when(appointmentServiceDefinitionService.save(mappedServicePayload)).thenThrow(new RuntimeException("Something went wrong"));
 
         ResponseEntity<Object> appointmentService = appointmentServiceController.defineAppointmentService(appointmentServiceDescription);
 
         assertNotNull(appointmentService);
         assertEquals(400, appointmentService.getStatusCode().value());
-        assertEquals("The service 'Cardio' is already present", ((RuntimeException)appointmentService.getBody()).getMessage());
+        Map<String, Object> body = (Map<String, Object>) appointmentService.getBody();
+        assertEquals("Something went wrong", body.get("message"));
+        assertFalse(body.containsKey("stackTrace"));
     }
 
     @Test

@@ -9,6 +9,7 @@ import org.mockito.*;
 import org.openmrs.User;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.appointments.dao.AppointmentServiceDao;
+import org.openmrs.module.appointments.exception.DuplicateAppointmentServiceException;
 import org.openmrs.module.appointments.model.*;
 import org.openmrs.module.appointments.service.AppointmentsService;
 import org.openmrs.module.appointments.util.DateUtil;
@@ -190,7 +191,7 @@ public class AppointmentServiceDefinitionServiceImplTest {
     }
 
     @Test
-    public void shouldValidateTheAppointmentServiceAndThrowAnExceptionWhenThereIsNonVoidedAppointmentServiceWithTheSameName() throws Exception {
+    public void shouldThrowDuplicateAppointmentServiceExceptionWhenANonVoidedServiceWithTheSameNameExists() throws Exception {
         String serviceName = "serviceName";
         AppointmentServiceDefinition existingAppointmentServiceDefinition = new AppointmentServiceDefinition();
         existingAppointmentServiceDefinition.setUuid("uuid");
@@ -203,7 +204,7 @@ public class AppointmentServiceDefinitionServiceImplTest {
         existingAppointmentServiceDefinition.setServiceTypes(serviceTypes);
         when(appointmentServiceDao.getNonVoidedAppointmentServiceByName(serviceName)).thenReturn(existingAppointmentServiceDefinition);
 
-        expectedException.expect(RuntimeException.class);
+        expectedException.expect(DuplicateAppointmentServiceException.class);
         expectedException.expectMessage("The service 'serviceName' is already present");
         AppointmentServiceDefinition appointmentServiceDefinition = new AppointmentServiceDefinition();
         appointmentServiceDefinition.setName(serviceName);
