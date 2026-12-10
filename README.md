@@ -7,6 +7,13 @@ This repository acts as the back end for the **Bahmni Appointment Scheduling**.
 
 The output is the OMOD file:
 ```openmrs-module-appointments/omod/target/appointments-[VERSION].omod```
+## Manual testing
+To try a locally built OMOD in a bahmni-docker stack:
+1. Build the OMOD with `./mvnw clean package -DskipTests`.
+2. Use the `bahmni/openmrs:omrs-2.8-latest` image for the `openmrs` service. This module requires OpenMRS core 2.8.0 or later, and the default `.env` tags resolve to older cores.
+3. Mount `omod/target/appointments-[VERSION].omod` into `/openmrs/data/modules/` of the `openmrs` container, using a compose override file kept outside this repository.
+4. To use the Add Service admin page, the logged-in user needs the `app:appointments:manageServices` privilege. The stack's default `superman` user may not hold it. Grant it to the user's role (for example `Appointments:FullAccess`), restart the `openmrs` container, and log in again. (Found while testing BAH-5336.)
+
 ## License
 
 [MPL 2.0 w/ HD](http://openmrs.org/license/) © [OpenMRS Inc](http://www.openmrs.org/).
