@@ -21,7 +21,9 @@ import java.util.*;
 
 import static junit.framework.TestCase.assertNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
 public class AppointmentServiceControllerIT extends BaseIntegrationTest {
     @Autowired
@@ -146,6 +148,24 @@ public class AppointmentServiceControllerIT extends BaseIntegrationTest {
         assertEquals(AppointmentStatus.Requested.toString(), asResponse.get("initialAppointmentStatus"));
     }
 
+
+    @Test
+    public void should_returnConflictWithMessageOnlyBodyWhenAppointmentServiceWithSameNameAlreadyExists() throws Exception {
+        String dataJson = "{\"name\":\"Duplicate Check Service\"}";
+
+        MockHttpServletResponse firstResponse = handle(newPostRequest("/rest/v1/appointmentService", dataJson));
+        assertEquals(200, firstResponse.getStatus());
+
+        MockHttpServletResponse secondResponse = handle(newPostRequest("/rest/v1/appointmentService", dataJson));
+        assertEquals(409, secondResponse.getStatus());
+        String body = secondResponse.getContentAsString();
+        SimpleObject responseObject = SimpleObject.parseJson(body);
+        assertNotNull(responseObject);
+        String message = (String) responseObject.get("message");
+        assertNotNull(message);
+        assertTrue(message.contains("already present"));
+        assertFalse(body.contains("stackTrace"));
+    }
 
     @Test(expected = RuntimeException.class)
     public void should_notCreateAppointmentServiceWhenNameIsNull() throws Exception {
