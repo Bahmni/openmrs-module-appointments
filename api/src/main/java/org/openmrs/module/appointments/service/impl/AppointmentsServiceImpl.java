@@ -214,6 +214,14 @@ public class AppointmentsServiceImpl implements AppointmentsService {
 
     @Transactional
     @Override
+    public List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                                List<String> locationUuids) {
+        List<Appointment> appointments = appointmentDao.getAllAppointments(forDate, serviceUuids, providerUuids, locationUuids);
+        return appointments.stream().filter(appointment -> !isServiceOrServiceTypeVoided(appointment)).collect(Collectors.toList());
+    }
+
+    @Transactional
+    @Override
     public List<Appointment> getAllAppointmentsReminder(String hours) {
         List<Appointment> appointments = appointmentDao.getAllAppointmentsReminder(hours);
         return appointments.stream().filter(appointment -> !isServiceOrServiceTypeVoided(appointment)).collect(Collectors.toList());
@@ -261,6 +269,15 @@ public class AppointmentsServiceImpl implements AppointmentsService {
     @Override
     public List<Appointment> getAppointmentsForService(AppointmentServiceDefinition appointmentServiceDefinition, Date startDate, Date endDate, List<AppointmentStatus> appointmentStatusList) {
         return appointmentDao.getAppointmentsForService(appointmentServiceDefinition, startDate, endDate, appointmentStatusList);
+    }
+
+    @Transactional
+    @Override
+    public List<Appointment> getFilteredAppointments(Date startDateTimeFrom, Date startDateTimeTo, List<AppointmentStatus> appointmentStatusList,
+                                                     List<String> serviceUuids, List<String> providerUuids, List<String> locationUuids) {
+        List<Appointment> appointments = appointmentDao.getFilteredAppointments(startDateTimeFrom, startDateTimeTo, appointmentStatusList,
+                serviceUuids, providerUuids, locationUuids);
+        return appointments.stream().filter(appointment -> !isServiceOrServiceTypeVoided(appointment)).collect(Collectors.toList());
     }
 
     @Transactional

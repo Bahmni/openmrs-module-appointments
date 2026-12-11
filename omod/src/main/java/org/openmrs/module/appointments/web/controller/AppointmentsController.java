@@ -62,8 +62,13 @@ public class AppointmentsController extends BaseRestController {
 
     @RequestMapping(method = RequestMethod.GET)
     @ResponseBody
-    public List<AppointmentDefaultResponse> getAllAppointments(@RequestParam(value = "forDate", required = false) String forDate) throws ParseException {
-        List<Appointment> appointments = appointmentsService.getAllAppointments(DateUtil.convertToLocalDateFromUTC(forDate));
+    public List<AppointmentDefaultResponse> getAllAppointments(
+            @RequestParam(value = "forDate", required = false) String forDate,
+            @RequestParam(value = "serviceUuids", required = false) List<String> serviceUuids,
+            @RequestParam(value = "providerUuids", required = false) List<String> providerUuids,
+            @RequestParam(value = "locationUuids", required = false) List<String> locationUuids) throws ParseException {
+        List<Appointment> appointments = appointmentsService.getAllAppointments(
+                DateUtil.convertToLocalDateFromUTC(forDate), serviceUuids, providerUuids, locationUuids);
         return appointmentMapper.constructResponse(appointments);
     }
 
