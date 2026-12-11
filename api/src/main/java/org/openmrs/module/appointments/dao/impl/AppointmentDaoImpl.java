@@ -338,8 +338,9 @@ public class AppointmentDaoImpl implements AppointmentDao {
         criteria.createAlias("patient", "patient");
         criteria.add(Restrictions.eq("patient.voided", false));
         criteria.add(Restrictions.eq("patient.personVoided", false));
-        // Search has always inner-joined service, which drops appointments without one. The shared filter
-        // creates that alias itself when filtering by service, so only add it here when it will not.
+        // Search has always inner-joined service, which drops appointments without one. Keep that join, but
+        // applyServiceProviderLocationFilters creates the same alias when serviceUuids is non-empty, and
+        // Hibernate rejects a duplicate alias, so only create it here when the filter will not.
         if (searchQuery == null || searchQuery.getServiceUuids() == null || searchQuery.getServiceUuids().isEmpty()) {
             criteria.createAlias(SERVICE, SERVICE);
         }
