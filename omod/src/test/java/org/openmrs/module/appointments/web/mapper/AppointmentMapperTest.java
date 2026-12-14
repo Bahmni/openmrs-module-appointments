@@ -16,6 +16,7 @@ import org.openmrs.Patient;
 import org.openmrs.PatientIdentifier;
 import org.openmrs.PatientIdentifierType;
 import org.openmrs.PersonName;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.AdministrationService;
 import org.openmrs.api.ConceptService;
 import org.openmrs.Provider;
@@ -215,6 +216,65 @@ public class AppointmentMapperTest {
         assertEquals(AppointmentKind.valueOf(appointmentRequest.getAppointmentKind()), appointment.getAppointmentKind());
         assertEquals(AppointmentStatus.Scheduled, appointment.getStatus());
         assertEquals(appointmentRequest.getComments(), appointment.getComments());
+    }
+
+    @Test
+    public void shouldCheckUserCanEditTheStoredAppointmentBeforeTheRequestIsAppliedToIt() throws Exception {
+        String appointmentUuid = "7869637c-12fe-4121-9692-b01f93f99e55";
+        Appointment existingAppointment = createAppointment();
+        existingAppointment.setUuid(appointmentUuid);
+        when(appointmentsService.getAppointmentByUuid(appointmentUuid)).thenReturn(existingAppointment);
+        AppointmentRequest appointmentRequest = createAppointmentRequest();
+        appointmentRequest.setUuid(appointmentUuid);
+        appointmentRequest.setProviders(new ArrayList<>());
+        Mockito.doAnswer(invocation -> {
+            Appointment stored = invocation.getArgument(0);
+            AppointmentProvider storedProvider = stored.getProviders().iterator().next();
+            assertEquals(AppointmentProviderResponse.ACCEPTED, storedProvider.getResponse());
+            assertFalse(Boolean.TRUE.equals(storedProvider.getVoided()));
+            return null;
+        }).when(appointmentsService).validateUserCanEdit(existingAppointment);
+
+        appointmentMapper.fromRequest(appointmentRequest);
+
+        verify(appointmentsService, times(1)).validateUserCanEdit(existingAppointment);
+    }
+
+    @Test
+    public void shouldNotApplyTheRequestWhenUserCannotEditTheStoredAppointment() throws Exception {
+        String appointmentUuid = "7869637c-12fe-4121-9692-b01f93f99e55";
+        Appointment existingAppointment = createAppointment();
+        existingAppointment.setUuid(appointmentUuid);
+        existingAppointment.setComments("original comment");
+        when(appointmentsService.getAppointmentByUuid(appointmentUuid)).thenReturn(existingAppointment);
+        Mockito.doThrow(new APIAuthenticationException("Privileges required: Manage Appointments"))
+                .when(appointmentsService).validateUserCanEdit(existingAppointment);
+        AppointmentRequest appointmentRequest = createAppointmentRequest();
+        appointmentRequest.setUuid(appointmentUuid);
+        appointmentRequest.setComments("changed");
+        appointmentRequest.setProviders(new ArrayList<>());
+
+        try {
+            appointmentMapper.fromRequest(appointmentRequest);
+            org.junit.Assert.fail("Expected an APIAuthenticationException");
+        } catch (APIAuthenticationException expected) {
+            // the stored appointment must be exactly as it was
+        }
+
+        assertEquals("original comment", existingAppointment.getComments());
+        AppointmentProvider storedProvider = existingAppointment.getProviders().iterator().next();
+        assertEquals(AppointmentProviderResponse.ACCEPTED, storedProvider.getResponse());
+        assertFalse(Boolean.TRUE.equals(storedProvider.getVoided()));
+    }
+
+    @Test
+    public void shouldNotCheckEditPrivilegeForANewAppointment() throws Exception {
+        AppointmentRequest appointmentRequest = createAppointmentRequest();
+        appointmentRequest.setUuid(null);
+
+        appointmentMapper.fromRequest(appointmentRequest);
+
+        verify(appointmentsService, never()).validateUserCanEdit(Mockito.any(Appointment.class));
     }
 
     @Test

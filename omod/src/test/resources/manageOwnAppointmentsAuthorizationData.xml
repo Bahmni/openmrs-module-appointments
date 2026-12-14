@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<dataset>
+    <!-- A user who holds Manage Own Appointments (and the view privileges the edit form needs) but NOT Manage Appointments.
+         Loaded on top of appointmentTestData.xml, where appointment 9 belongs to provider 2222 (provider-response-user). -->
+    <privilege privilege="View Appointments" description="Able to view Appointments in Appointments module"/>
+    <privilege privilege="Manage Own Appointments" description="Able to manage own Appointments in Appointments module"/>
+    <privilege privilege="View Appointment Services" description="Able to view Services in Appointments module"/>
+    <privilege privilege="Get Providers" description="Able to view Providers"/>
+    <privilege privilege="Get Patients" description="Able to get patients"/>
+    <privilege privilege="Get Locations" description="Able to get locations"/>
+    <privilege privilege="Get Concepts" description="Able to get concepts"/>
+
+    <role role="Manage Own Appointments Only" description="Manage Own Appointments and view privileges, without Manage Appointments"
+          uuid="8b1d2f6e-5c0a-4f7e-9a41-2d7c3e9b6a10"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="View Appointments"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="Manage Own Appointments"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="View Appointment Services"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="Get Providers"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="Get Patients"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="Get Locations"/>
+    <role_privilege role="Manage Own Appointments Only" privilege="Get Concepts"/>
+
+    <person person_id="12" gender="F" dead="false" creator="1" birthdate_estimated="0" date_created="2008-08-15 15:57:09.0"
+            voided="false" void_reason="" uuid="4e7a1c52-0b3d-4a68-8f19-6c2d5e8a9b31"/>
+    <users user_id="12" person_id="12" system_id="12-6" username="manage-own-only-user" retired="false"
+           password="4a1750c8607d0fa237de36c6305715c223415189" salt="c788c6ad82a157b712392ca695dfcf2eed193d7f"
+           secret_question="" creator="1" date_created="2008-08-15 15:46:47.0"
+           uuid="a3c9e1d4-7f52-4b86-9d0a-1e6b8c4f2a73"/>
+    <user_role user_id="12" role="Manage Own Appointments Only"/>
+    <provider provider_id="2223" person_id="12" name="manage-own-only-user" creator="1" date_created="2005-01-01 00:00:00.0"
+              retired="false" uuid="d5b8f2a9-3c14-4e07-a6d1-9b0e7c3a5f84"/>
+
+    <!-- An appointment that belongs to the Manage-Own-only user, to show that editing one's own appointment still works -->
+    <patient_appointment patient_appointment_id="20" patient_id="2" appointment_service_id="4"
+                         start_date_time="2107-07-16 12:00:00.0" end_date_time="2107-07-16 13:00:00.0"
+                         appointment_kind="Scheduled" status="Scheduled" creator="1" date_created="2108-08-10 15:57:09.0"
+                         voided="false" void_reason="" uuid="f1a2b3c4-5d6e-4f70-8a9b-0c1d2e3f4a50"/>
+    <patient_appointment_provider patient_appointment_provider_id="20" patient_appointment_id="20" provider_id="2223"
+                                  response="ACCEPTED" creator="1" date_created="2005-01-01 00:00:00.0"
+                                  uuid="e2b3c4d5-6e7f-4a81-9b0c-1d2e3f4a5b61"/>
+</dataset>
