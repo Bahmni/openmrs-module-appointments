@@ -278,4 +278,15 @@ public class AppointmentControllerIT extends BaseIntegrationTest {
         assertEquals(startDatetime, appointmentEditResponse.getStartDateTime());
         assertEquals(endDatetime, appointmentEditResponse.getEndDateTime());
     }
+
+    @Test
+    public void shouldNotCountAppointmentsInSummaryWhenFilterUuidsAreUnknown() throws Exception {
+        for (String filter : new String[] { "serviceUuids", "providerUuids", "locationUuids" }) {
+            List<AppointmentsSummary> summaries = deserialize(handle(newGetRequest("/rest/v1/appointment/appointmentSummary",
+                    new Parameter("startDate", "2108-08-15T00:00:00.0Z"), new Parameter("endDate", "2108-08-22T00:00:00.0Z"),
+                    new Parameter(filter, "no-such-uuid"))), new TypeReference<List<AppointmentsSummary>>() {
+            });
+            assertTrue(filter, summaries.stream().allMatch(summary -> summary.getAppointmentCountMap().isEmpty()));
+        }
+    }
 }

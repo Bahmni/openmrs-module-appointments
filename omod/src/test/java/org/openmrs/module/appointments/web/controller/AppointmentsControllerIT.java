@@ -404,4 +404,15 @@ public class AppointmentsControllerIT extends BaseIntegrationTest {
         Appointment appointment = appointmentsService.getAppointmentByUuid("c36006e5-9fbb-4f20-866b-0ece245615a7");
         assertEquals("2107-07-15 17:00:00.0", appointment.getStartDateTime().toString());
     }
+
+    @Test
+    public void shouldReturnNoAppointmentsForDateWhenFilterUuidsAreUnknown() throws Exception {
+        for (String filter : new String[] { "serviceUuids", "providerUuids", "locationUuids" }) {
+            List<AppointmentDefaultResponse> appointments = deserialize(handle(newGetRequest("/rest/v1/appointments",
+                    new Parameter("forDate", "2108-08-15T00:00:00.0Z"), new Parameter(filter, "no-such-uuid"))),
+                    new TypeReference<List<AppointmentDefaultResponse>>() {
+                    });
+            assertEquals(filter, 0, appointments.size());
+        }
+    }
 }

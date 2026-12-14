@@ -33,6 +33,15 @@ public interface AppointmentsService {
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAllAppointments(Date forDate);
 
+    /**
+     * Same daily rule as {@link #getAllAppointments(Date)}, narrowed by service / provider / location UUIDs.
+     * Within a filter type the UUIDs combine with OR; across filter types they combine with AND.
+     */
+    @Transactional
+    @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
+    List<Appointment> getAllAppointments(Date forDate, List<String> serviceUuids, List<String> providerUuids,
+                                         List<String> locationUuids);
+
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAllAppointmentsReminder(String hours);
@@ -56,6 +65,18 @@ public interface AppointmentsService {
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
     List<Appointment> getAppointmentsForService(AppointmentServiceDefinition appointmentServiceDefinition, Date startDate, Date endDate, List<AppointmentStatus> appointmentStatusList);
+
+    /**
+     * Returns non-voided appointments (excluding those on a voided service or service type) whose
+     * startDateTime falls within [startDateTimeFrom, startDateTimeTo], optionally narrowed by status and by the
+     * service / provider / location filters. Within a filter type the UUIDs combine with OR; across
+     * filter types they combine with AND. Providers whose response is CANCELLED are not a match for
+     * the provider filter. Backs the monthly summary counts.
+     */
+    @Transactional
+    @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
+    List<Appointment> getFilteredAppointments(Date startDateTimeFrom, Date startDateTimeTo, List<AppointmentStatus> appointmentStatusList,
+                                              List<String> serviceUuids, List<String> providerUuids, List<String> locationUuids);
 
     @Transactional
     @Authorized({VIEW_APPOINTMENTS, MANAGE_APPOINTMENTS})
