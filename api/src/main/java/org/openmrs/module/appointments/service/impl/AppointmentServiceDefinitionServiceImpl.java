@@ -1,5 +1,6 @@
 package org.openmrs.module.appointments.service.impl;
 
+import org.openmrs.module.appointments.exception.DuplicateAppointmentServiceException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.appointments.dao.AppointmentServiceDao;
 import org.openmrs.module.appointments.model.Appointment;
@@ -33,7 +34,7 @@ public class AppointmentServiceDefinitionServiceImpl implements AppointmentServi
     public AppointmentServiceDefinition save(AppointmentServiceDefinition appointmentServiceDefinition) {
         AppointmentServiceDefinition service = appointmentServiceDao.getNonVoidedAppointmentServiceByName(appointmentServiceDefinition.getName());
         if(service != null && !service.getUuid().equals(appointmentServiceDefinition.getUuid())) {
-            throw new RuntimeException("The service '" + appointmentServiceDefinition.getName() + "' is already present");
+            throw new DuplicateAppointmentServiceException("The service '" + appointmentServiceDefinition.getName() + "' is already present");
         }
         return appointmentServiceDao.save(appointmentServiceDefinition);
     }

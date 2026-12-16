@@ -1,5 +1,6 @@
 package org.openmrs.module.appointments.web.controller;
 
+import org.openmrs.module.appointments.exception.DuplicateAppointmentServiceException;
 import org.openmrs.module.appointments.model.AppointmentServiceDefinition;
 import org.openmrs.module.appointments.model.AppointmentServiceSearchParams;
 import org.openmrs.module.appointments.service.AppointmentServiceDefinitionService;
@@ -19,7 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.io.IOException;
 import java.text.ParseException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping(value = "/rest/" + RestConstants.VERSION_1 + "/appointmentService")
@@ -75,9 +78,17 @@ public class AppointmentServiceController extends BaseRestController {
             AppointmentServiceDefinition savedAppointmentServiceDefinition = appointmentServiceDefinitionService.save(appointmentServiceDefinition);
             AppointmentServiceFullResponse appointmentServiceFullResponse = appointmentServiceMapper.constructResponse(savedAppointmentServiceDefinition);
             return new ResponseEntity<>(appointmentServiceFullResponse, HttpStatus.OK);
+        } catch (DuplicateAppointmentServiceException e) {
+            return new ResponseEntity<>(messageBody(e), HttpStatus.CONFLICT);
         } catch (RuntimeException e) {
-            return new ResponseEntity<>(e, HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(messageBody(e), HttpStatus.BAD_REQUEST);
         }
+    }
+
+    private Map<String, Object> messageBody(Exception e) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("message", e.getMessage());
+        return body;
     }
 
     @RequestMapping( method = RequestMethod.DELETE)
