@@ -42,6 +42,9 @@ public class AllAppointmentRecurringPatternUpdateService {
         }
         else {
             appointment = getAppointment(recurringAppointmentRequest);
+            // Decide on the stored appointment, before the request is applied to it. Once the request's providers
+            // are copied onto it, the appointment no longer shows who it belonged to.
+            appointmentsService.validateUserCanEdit(appointment);
         }
         appointmentMapper.mapAppointmentRequestToAppointment(recurringAppointmentRequest.getAppointmentRequest(), appointment);
         List<Appointment> newSetOfAppointments = recurringAppointmentsService

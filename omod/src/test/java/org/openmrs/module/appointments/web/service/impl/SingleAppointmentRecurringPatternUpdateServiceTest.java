@@ -2,9 +2,11 @@ package org.openmrs.module.appointments.web.service.impl;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.openmrs.Patient;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.module.appointments.model.Appointment;
 import org.openmrs.module.appointments.model.AppointmentRecurringPattern;
 import org.openmrs.module.appointments.service.AppointmentsService;
@@ -20,8 +22,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -85,5 +90,49 @@ public class SingleAppointmentRecurringPatternUpdateServiceTest {
 
         verify(appointmentMapper).mapAppointmentRequestToAppointment(appointmentRequest, newAppointment);
         assertEquals(appointment, newAppointment);
+    }
+
+    @Test
+    public void shouldCheckUserCanEditTheStoredAppointmentBeforeTheRequestIsApplied() {
+        RecurringAppointmentRequest recurringAppointmentRequest = mock(RecurringAppointmentRequest.class);
+        AppointmentRequest appointmentRequest = mock(AppointmentRequest.class);
+        when(recurringAppointmentRequest.getAppointmentRequest()).thenReturn(appointmentRequest);
+        String uuid = "appointmentRequestUUID";
+        when(appointmentRequest.getUuid()).thenReturn(uuid);
+
+        Appointment storedAppointment = new Appointment();
+        AppointmentRecurringPattern appointmentRecurringPattern = new AppointmentRecurringPattern();
+        appointmentRecurringPattern.setAppointments(new HashSet<>());
+        storedAppointment.setAppointmentRecurringPattern(appointmentRecurringPattern);
+        when(appointmentsService.getAppointmentByUuid(uuid)).thenReturn(storedAppointment);
+
+        singleAppointmentRecurringPatternUpdateService.getUpdatedAppointment(recurringAppointmentRequest);
+
+        InOrder inOrder = inOrder(appointmentsService, appointmentMapper);
+        inOrder.verify(appointmentsService).validateUserCanEdit(storedAppointment);
+        inOrder.verify(appointmentMapper).mapAppointmentRequestToAppointment(eq(appointmentRequest), any(Appointment.class));
+    }
+
+    @Test
+    public void shouldNotApplyTheRequestWhenUserCannotEditTheStoredAppointment() {
+        RecurringAppointmentRequest recurringAppointmentRequest = mock(RecurringAppointmentRequest.class);
+        AppointmentRequest appointmentRequest = mock(AppointmentRequest.class);
+        when(recurringAppointmentRequest.getAppointmentRequest()).thenReturn(appointmentRequest);
+        String uuid = "appointmentRequestUUID";
+        when(appointmentRequest.getUuid()).thenReturn(uuid);
+
+        Appointment storedAppointment = new Appointment();
+        when(appointmentsService.getAppointmentByUuid(uuid)).thenReturn(storedAppointment);
+        doThrow(new APIAuthenticationException("Privileges required: Manage Appointments"))
+                .when(appointmentsService).validateUserCanEdit(storedAppointment);
+
+        try {
+            singleAppointmentRecurringPatternUpdateService.getUpdatedAppointment(recurringAppointmentRequest);
+            org.junit.Assert.fail("Expected an APIAuthenticationException");
+        } catch (APIAuthenticationException expected) {
+            // the stored appointment must not be touched
+        }
+
+        verify(appointmentMapper, never()).mapAppointmentRequestToAppointment(any(), any());
     }
 }

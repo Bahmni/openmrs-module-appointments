@@ -20,6 +20,8 @@ public class SingleAppointmentRecurringPatternUpdateService {
     public Appointment getUpdatedAppointment(RecurringAppointmentRequest recurringAppointmentRequest) {
         String uuid = recurringAppointmentRequest.getAppointmentRequest().getUuid();
         Appointment appointment = appointmentsService.getAppointmentByUuid(uuid);
+        // Decide on the stored appointment, before the request is applied to it.
+        appointmentsService.validateUserCanEdit(appointment);
         Appointment newAppointment;
         final AppointmentRecurringPattern appointmentRecurringPattern = appointment.getAppointmentRecurringPattern();
         if (appointment.getRelatedAppointment() != null) {
