@@ -37,6 +37,12 @@ public class RecurringAppointmentsControllerAuthorizationIT extends BaseIntegrat
     // Series 40/41 belong to provider 2223, the Manage-Own-only user
     private static final String MANAGE_OWN_ONLY_USERS_SERIES = "a1b2c3d4-0002-4000-8000-000000000040";
 
+    // Patient 1001 from appointmentTestData.xml. Deliberately not patient 1: person 1 is the admin
+    // user's person in OpenMRS's initialInMemoryTestDataSet.xml, so once another test in this class
+    // has loaded the admin user, resolving patient 1 throws a Hibernate WrongClassException
+    // (Person is not a Patient) instead of reaching the authorization check under test.
+    private static final String PATIENT = "0e5a1d28-8e67-4a5b-9c3d-2f1a4b5c6d01";
+
     @Autowired
     private AppointmentsService appointmentsService;
 
@@ -168,7 +174,7 @@ public class RecurringAppointmentsControllerAuthorizationIT extends BaseIntegrat
     private String editRequest(String seriesUuid, String startDateTime, boolean applyForAll) {
         return "{\"appointmentRequest\": {" +
                 "\"uuid\": \"" + seriesUuid + "\"," +
-                "\"patientUuid\": \"2c33920f-7aa6-48d6-998a-60412d8ff7d5\"," +
+                "\"patientUuid\": \"" + PATIENT + "\"," +
                 "\"serviceUuid\": \"c36006d4-9fbb-4f20-866b-0ece245615c1\"," +
                 "\"startDateTime\": \"" + startDateTime + "\"," +
                 "\"endDateTime\": \"" + startDateTime + "\"," +
@@ -187,7 +193,7 @@ public class RecurringAppointmentsControllerAuthorizationIT extends BaseIntegrat
     private String createRequest() {
         return "{\"appointmentRequest\": {" +
                 "\"appointmentNumber\": \"1\"," +
-                "\"patientUuid\": \"2c33920f-7aa6-48d6-998a-60412d8ff7d5\"," +
+                "\"patientUuid\": \"" + PATIENT + "\"," +
                 "\"serviceUuid\": \"c36006d4-9fbb-4f20-866b-0ece245615c1\"," +
                 "\"startDateTime\": \"2107-10-01T09:00:00\"," +
                 "\"endDateTime\": \"2107-10-01T09:30:00\"," +
