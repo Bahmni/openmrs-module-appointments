@@ -2,6 +2,7 @@ package org.openmrs.module.appointments.web.controller;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.context.Context;
 import org.openmrs.module.appointments.model.Appointment;
 import org.openmrs.module.appointments.model.AppointmentProvider;
@@ -10,12 +11,14 @@ import org.openmrs.module.appointments.model.AppointmentStatus;
 import org.openmrs.module.appointments.service.AppointmentsService;
 import org.openmrs.module.appointments.web.BaseIntegrationTest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 /**
  * A user who holds Manage Own Appointments but not Manage Appointments may only edit appointments that
@@ -45,10 +48,9 @@ public class AppointmentControllerAuthorizationIT extends BaseIntegrationTest {
     public void shouldRefuseEditOfAnotherProvidersAppointmentWhenProviderListIsEmpty() throws Exception {
         Context.authenticate(MANAGE_OWN_ONLY_USER, "test");
 
-        MockHttpServletResponse response = handle(newPostRequest("/rest/v1/appointment",
+        assertRefused(newPostRequest("/rest/v1/appointment",
                 editRequestForOtherProvidersAppointment("changed by someone else", "")));
 
-        assertEquals(400, response.getStatus());
         assertOtherProvidersAppointmentIsUntouched();
     }
 
@@ -56,10 +58,9 @@ public class AppointmentControllerAuthorizationIT extends BaseIntegrationTest {
     public void shouldRefuseEditOfAnotherProvidersAppointmentWhenOnlyTheCallerIsInTheProviderList() throws Exception {
         Context.authenticate(MANAGE_OWN_ONLY_USER, "test");
 
-        MockHttpServletResponse response = handle(newPostRequest("/rest/v1/appointment",
+        assertRefused(newPostRequest("/rest/v1/appointment",
                 editRequestForOtherProvidersAppointment("changed by someone else", provider(MANAGE_OWN_ONLY_USERS_PROVIDER))));
 
-        assertEquals(400, response.getStatus());
         assertOtherProvidersAppointmentIsUntouched();
     }
 
@@ -67,10 +68,9 @@ public class AppointmentControllerAuthorizationIT extends BaseIntegrationTest {
     public void shouldRefuseEditOfAnotherProvidersAppointmentWhenTheOwnerStaysInTheProviderList() throws Exception {
         Context.authenticate(MANAGE_OWN_ONLY_USER, "test");
 
-        MockHttpServletResponse response = handle(newPostRequest("/rest/v1/appointment",
+        assertRefused(newPostRequest("/rest/v1/appointment",
                 editRequestForOtherProvidersAppointment("changed by someone else", provider(OTHER_PROVIDER))));
 
-        assertEquals(400, response.getStatus());
         assertOtherProvidersAppointmentIsUntouched();
     }
 
@@ -103,6 +103,15 @@ public class AppointmentControllerAuthorizationIT extends BaseIntegrationTest {
         assertEquals(200, response.getStatus());
         Appointment appointment = appointmentsService.getAppointmentByUuid(OTHER_PROVIDERS_APPOINTMENT);
         assertEquals("changed by a manager", appointment.getComments());
+    }
+
+    private void assertRefused(MockHttpServletRequest request) throws Exception {
+        try {
+            handle(request);
+            fail("Expected APIAuthenticationException");
+        } catch (APIAuthenticationException e) {
+            // expected: the controller rethrows it, and the global handler maps it to 403
+        }
     }
 
     private String provider(String uuid) {

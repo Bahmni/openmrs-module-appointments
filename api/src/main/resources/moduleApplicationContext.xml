@@ -217,6 +217,9 @@
                 <property name="appointmentDao">
                     <ref bean="appointmentDao"/>
                 </property>
+                <property name="appointmentsService">
+                    <ref bean="appointmentsService"/>
+                </property>
                 <property name="appointmentNumberGeneratorLocator" ref="appointmentNumberGeneratorLocator"/>
             </bean>
         </property>

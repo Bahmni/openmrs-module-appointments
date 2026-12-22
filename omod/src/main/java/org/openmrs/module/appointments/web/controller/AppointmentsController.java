@@ -1,5 +1,6 @@
 package org.openmrs.module.appointments.web.controller;
 
+import org.openmrs.api.APIAuthenticationException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.openmrs.module.appointments.model.Appointment;
@@ -79,7 +80,9 @@ public class AppointmentsController extends BaseRestController {
             appointmentRequest.setUuid(null);
             Appointment appointment = appointmentsService.validateAndSave(() -> appointmentMapper.fromRequest(appointmentRequest));
             return new ResponseEntity<>(appointmentMapper.constructResponse(appointment), HttpStatus.OK);
-        }catch (RuntimeException e) {
+        } catch (APIAuthenticationException e) {
+            throw e;
+        } catch (RuntimeException e) {
             log.error("Runtime error while trying to create new appointment", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
         }
@@ -137,7 +140,9 @@ public class AppointmentsController extends BaseRestController {
             appointmentProviderProvider.setAppointment(appointment);
             appointmentsService.updateAppointmentProviderResponse(appointmentProviderProvider);
             return new ResponseEntity<>(HttpStatus.OK);
-        }catch (RuntimeException e) {
+        } catch (APIAuthenticationException e) {
+            throw e;
+        } catch (RuntimeException e) {
             log.error("Runtime error while trying to update appointment provider response", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
         }
@@ -156,6 +161,8 @@ public class AppointmentsController extends BaseRestController {
                 appointmentUuids, request.getToStatus());
             
             return new ResponseEntity<>(appointmentMapper.constructResponse(updatedAppointments), HttpStatus.OK);
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to update appointments by UUIDs", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);

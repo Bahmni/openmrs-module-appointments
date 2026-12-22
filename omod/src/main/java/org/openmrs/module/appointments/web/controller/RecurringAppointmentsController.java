@@ -1,5 +1,6 @@
 package org.openmrs.module.appointments.web.controller;
 
+import org.openmrs.api.APIAuthenticationException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.openmrs.api.APIException;
@@ -95,6 +96,8 @@ public class RecurringAppointmentsController extends BaseRestController {
             appointmentRecurringPatternService.validateAndSave(appointmentRecurringPattern);
             return new ResponseEntity<>(recurringAppointmentMapper.constructResponse(
                     new ArrayList<>(appointmentRecurringPattern.getAppointments())), HttpStatus.OK);
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to create recurring appointments", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
@@ -115,6 +118,8 @@ public class RecurringAppointmentsController extends BaseRestController {
             } else {
                 throw new RuntimeException("Appointment does not exist");
             }
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to validateAndUpdate appointment status", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
@@ -140,6 +145,8 @@ public class RecurringAppointmentsController extends BaseRestController {
                         Arrays.asList(appointmentToBeUpdated, appointmentToBeUpdated.getRelatedAppointment()));
                 return new ResponseEntity<>(recurringAppointmentMapper.constructResponse(Arrays.asList(updatedAppointment)), HttpStatus.OK);
             }
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to validateAndUpdate an appointment", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);

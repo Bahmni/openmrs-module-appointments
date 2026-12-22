@@ -4,6 +4,9 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,6 +34,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.openmrs.Location;
@@ -754,5 +758,58 @@ public class AllAppointmentRecurringPatternUpdateServiceTest {
         assertEquals(2, providers.size());
         assertTrue(providers.stream().anyMatch(provider ->
                 provider.getResponse().equals(AppointmentProviderResponse.CANCELLED) && provider.getVoided()));
+    }
+
+    @Test
+    public void shouldCheckUserCanEditTheStoredAppointmentBeforeTheRequestIsApplied() {
+        RecurringAppointmentRequest recurringAppointmentRequest = new RecurringAppointmentRequest();
+        recurringAppointmentRequest.setAppointmentRequest(new AppointmentRequest());
+        recurringAppointmentRequest.getAppointmentRequest().setUuid("uuid2");
+        recurringAppointmentRequest.setTimeZone("Asia/Calcutta");
+        RecurringPattern recurringPattern = new RecurringPattern();
+        recurringPattern.setFrequency(3);
+        recurringAppointmentRequest.setRecurringPattern(recurringPattern);
+
+        AppointmentRecurringPattern storedPattern = new AppointmentRecurringPattern();
+        storedPattern.setAppointments(new HashSet<>());
+        Appointment storedAppointment = new Appointment();
+        storedAppointment.setAppointmentRecurringPattern(storedPattern);
+        when(appointmentsService.getAppointmentByUuid("uuid2")).thenReturn(storedAppointment);
+        when(recurringAppointmentsService.getUpdatedSetOfAppointments(storedPattern, recurringAppointmentRequest))
+                .thenReturn(new ArrayList<>());
+
+        allAppointmentRecurringPatternUpdateService.getUpdatedRecurringPattern(recurringAppointmentRequest);
+
+        InOrder inOrder = inOrder(appointmentsService, appointmentMapper);
+        inOrder.verify(appointmentsService).validateUserCanEdit(storedAppointment);
+        inOrder.verify(appointmentMapper)
+                .mapAppointmentRequestToAppointment(recurringAppointmentRequest.getAppointmentRequest(), storedAppointment);
+    }
+
+    @Test
+    public void shouldNotCheckEditPrivilegeForAConflictCheck() {
+        RecurringAppointmentRequest recurringAppointmentRequest = new RecurringAppointmentRequest();
+        recurringAppointmentRequest.setAppointmentRequest(new AppointmentRequest());
+        recurringAppointmentRequest.getAppointmentRequest().setUuid("uuid2");
+        recurringAppointmentRequest.setTimeZone("Asia/Calcutta");
+        RecurringPattern recurringPattern = new RecurringPattern();
+        recurringPattern.setFrequency(3);
+        recurringAppointmentRequest.setRecurringPattern(recurringPattern);
+
+        AppointmentRecurringPattern storedPattern = new AppointmentRecurringPattern();
+        storedPattern.setAppointments(new HashSet<>());
+        Appointment storedAppointment = new Appointment();
+        storedAppointment.setAppointmentRecurringPattern(storedPattern);
+        when(appointmentsService.getAppointmentByUuid("uuid2")).thenReturn(storedAppointment);
+
+        AppointmentRecurringPattern clonedPattern = new AppointmentRecurringPattern();
+        clonedPattern.setAppointments(new HashSet<>());
+        when(recurringPatternMapper.cloneAppointmentRecurringPattern(storedPattern)).thenReturn(clonedPattern);
+        when(recurringAppointmentsService.getUpdatedSetOfAppointments(eq(clonedPattern), eq(recurringAppointmentRequest)))
+                .thenReturn(new ArrayList<>());
+
+        allAppointmentRecurringPatternUpdateService.getUpdatedRecurringPatternForConflicts(recurringAppointmentRequest);
+
+        verify(appointmentsService, never()).validateUserCanEdit(any(Appointment.class));
     }
 }

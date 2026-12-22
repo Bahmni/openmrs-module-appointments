@@ -13,6 +13,7 @@ import org.openmrs.module.appointments.model.AppointmentStatus;
 import org.openmrs.module.appointments.service.AppointmentNumberGenerator;
 import org.openmrs.module.appointments.service.AppointmentNumberGeneratorLocator;
 import org.openmrs.module.appointments.service.AppointmentRecurringPatternService;
+import org.openmrs.module.appointments.service.AppointmentsService;
 import org.openmrs.module.appointments.service.RecurringAppointmentNumberGenerator;
 import org.openmrs.module.appointments.validator.AppointmentStatusChangeValidator;
 import org.openmrs.module.appointments.validator.AppointmentValidator;
@@ -49,8 +50,14 @@ public class AppointmentRecurringPatternServiceImpl implements AppointmentRecurr
 
     private AppointmentDao appointmentDao;
 
+    private AppointmentsService appointmentsService;
+
     public void setAppointmentRecurringPatternDao(AppointmentRecurringPatternDao appointmentRecurringPatternDao) {
         this.appointmentRecurringPatternDao = appointmentRecurringPatternDao;
+    }
+
+    public void setAppointmentsService(AppointmentsService appointmentsService) {
+        this.appointmentsService = appointmentsService;
     }
 
     public void setStatusChangeValidators(List<AppointmentStatusChangeValidator> statusChangeValidators) {
@@ -81,6 +88,7 @@ public class AppointmentRecurringPatternServiceImpl implements AppointmentRecurr
             throw new APIException("Cannot save a recurring pattern with no appointments");
         }
 
+        appointmentsService.validateUserCanEdit(appointments.get(0));
         appointmentServiceHelper.validate(appointments.get(0), appointmentValidators);
         updateAppointmentsDetails(appointmentRecurringPattern, appointments);
         appointmentRecurringPatternDao.save(appointmentRecurringPattern);
@@ -138,6 +146,7 @@ public class AppointmentRecurringPatternServiceImpl implements AppointmentRecurr
 
     @Override
     public List<Appointment> changeStatus(Appointment appointment, String status, String clientTimeZone) {
+        appointmentsService.validateUserCanEdit(appointment);
         AppointmentStatus appointmentStatus = AppointmentStatus.valueOf(status);
         appointmentServiceHelper.validateStatusChangeAndGetErrors(appointment, appointmentStatus, statusChangeValidators);
         String serverTimeZone = Calendar.getInstance().getTimeZone().getID();

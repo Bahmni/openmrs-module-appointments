@@ -11,6 +11,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.openmrs.Patient;
+import org.openmrs.api.APIAuthenticationException;
 import org.openmrs.api.APIException;
 import org.openmrs.module.appointments.dao.AppointmentDao;
 import org.openmrs.module.appointments.dao.AppointmentRecurringPatternDao;
@@ -22,6 +23,7 @@ import org.openmrs.module.appointments.model.AppointmentRecurringPattern;
 import org.openmrs.module.appointments.model.AppointmentStatus;
 import org.openmrs.module.appointments.service.AppointmentNumberGenerator;
 import org.openmrs.module.appointments.service.AppointmentNumberGeneratorLocator;
+import org.openmrs.module.appointments.service.AppointmentsService;
 import org.openmrs.module.appointments.service.RecurringAppointmentNumberGenerator;
 import org.openmrs.module.appointments.util.AppointmentBuilder;
 import org.openmrs.module.appointments.validator.AppointmentStatusChangeValidator;
@@ -68,6 +70,9 @@ public class AppointmentRecurringPatternServiceImplTest {
 
     @Mock
     private AppointmentDao appointmentDao;
+
+    @Mock
+    private AppointmentsService appointmentsService;
 
     @Mock
     private AppointmentStatusChangeValidator statusChangeValidator;
@@ -548,6 +553,30 @@ public class AppointmentRecurringPatternServiceImplTest {
                 .withStartDateTime(start)
                 .withEndDateTime(end)
                 .build();
+    }
+
+    @Test
+    public void shouldCheckUserCanEditTheStoredAppointmentBeforeChangingStatus() {
+        Appointment appointment = new Appointment();
+        doThrow(new APIAuthenticationException("Privileges required: Manage Appointments"))
+                .when(appointmentsService).validateUserCanEdit(appointment);
+
+        expectedException.expect(APIAuthenticationException.class);
+
+        recurringAppointmentService.changeStatus(appointment, "Cancelled", "");
+    }
+
+    @Test
+    public void shouldCheckUserCanEditTheFirstAppointmentBeforeSavingARecurringPattern() {
+        AppointmentRecurringPattern appointmentRecurringPattern = new AppointmentRecurringPattern();
+        Appointment appointment = new Appointment();
+        appointmentRecurringPattern.setAppointments(new HashSet<>(Collections.singletonList(appointment)));
+        doThrow(new APIAuthenticationException("Privileges required: Manage Appointments"))
+                .when(appointmentsService).validateUserCanEdit(appointment);
+
+        expectedException.expect(APIAuthenticationException.class);
+
+        recurringAppointmentService.validateAndSave(appointmentRecurringPattern);
     }
 
 }

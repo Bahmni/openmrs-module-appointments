@@ -1,5 +1,6 @@
 package org.openmrs.module.appointments.web.controller;
 
+import org.openmrs.api.APIAuthenticationException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.openmrs.module.appointments.model.Appointment;
@@ -87,6 +88,8 @@ public class AppointmentController extends BaseRestController {
              */
             Appointment appointment = appointmentsService.validateAndSave(() -> appointmentMapper.fromRequest(appointmentRequest));
             return new ResponseEntity<>(appointmentMapper.constructResponse(appointment), HttpStatus.OK);
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Runtime error while trying to create new appointment", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
@@ -161,6 +164,8 @@ public class AppointmentController extends BaseRestController {
             }
             appointmentsService.undoStatusChange(appointment);
             return new ResponseEntity<>(appointmentMapper.constructResponse(appointment), HttpStatus.OK);
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to undo appointment status", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
@@ -189,7 +194,9 @@ public class AppointmentController extends BaseRestController {
             AppointmentProvider appointmentProviderProvider = appointmentMapper.mapAppointmentProvider(providerResponse);
             appointmentsService.updateAppointmentProviderResponse(appointmentProviderProvider);
             return new ResponseEntity<>(HttpStatus.OK);
-        }catch (RuntimeException e) {
+        } catch (APIAuthenticationException e) {
+            throw e;
+        } catch (RuntimeException e) {
             log.error("Runtime error while trying to update appointment provider response", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
         }
@@ -207,6 +214,8 @@ public class AppointmentController extends BaseRestController {
             Appointment appointment = appointmentMapper.fromRequest(appointmentRequest);
             Appointment rescheduledAppointment = appointmentsService.reschedule(prevAppointmentUuid, appointment, false);
             return new ResponseEntity<>(appointmentMapper.constructResponse(rescheduledAppointment), HttpStatus.OK);
+        } catch (APIAuthenticationException e) {
+            throw e;
         } catch (RuntimeException e) {
             log.error("Runtime error while trying to create new appointment", e);
             return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.BAD_REQUEST);
