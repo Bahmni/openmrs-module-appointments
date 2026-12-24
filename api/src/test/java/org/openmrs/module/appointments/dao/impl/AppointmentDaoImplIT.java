@@ -400,6 +400,15 @@ public class AppointmentDaoImplIT extends BaseIntegrationTest {
     }
 
     @Test
+    public void shouldExcludeVoidedAppointmentsFromReminder() {
+        List<Appointment> reminderAppointments = appointmentDao.getAllAppointmentsReminder(null);
+
+        assertFalse(reminderAppointments.isEmpty());
+        assertTrue(reminderAppointments.stream().noneMatch(apt -> Boolean.TRUE.equals(apt.getVoided())));
+        assertFalse(uuids(reminderAppointments).contains("75504r42-3ca8-11e3-bf2b-0800271c13344"));
+    }
+
+    @Test
     public void testSearch() {
         AppointmentSearchRequest appointmentSearchRequest = new AppointmentSearchRequest();
         appointmentSearchRequest.setStartDate(new Date());
